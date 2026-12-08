@@ -64,6 +64,15 @@ print('Fechas S1 PRE:', escenasPre.aggregate_array('system:time_start')
   .map(function(t) { return ee.Date(t).format('YYYY-MM-dd HH:mm', 'UTC'); }));
 print('Escenas S1 POST del 31/10:', escenasPost.size());
 
+// Tiempo desde el máximo modelado de la rambla del Poyo.
+// 19:35 en Valencia el 29/10 equivale a 18:35 UTC.
+var picoModeladoPoyoUTC = ee.Date('2024-10-29T18:35:00Z');
+var escenaPostTiempo = ee.Image(escenasPost.sort('system:time_start').first());
+var instantePostUTC = ee.Date(escenaPostTiempo.get('system:time_start'));
+
+print('Escena POST en hora local:', instantePostUTC.format('YYYY-MM-dd HH:mm', 'Europe/Madrid'));
+print('Horas desde el máximo modelado del Poyo:', instantePostUTC.difference(picoModeladoPoyoUTC, 'hour'));
+
 var vvPre = escenasPre.median().clip(aoi);
 var vvPost = escenasPost.mosaic().clip(aoi);
 function suavizarSpeckle(imagen) {
@@ -299,7 +308,22 @@ var tablaMunicipal = municipios.map(function(municipio) {
   });
 }).sort('municipio');
 print('Superficie preliminar, desglose por municipio (ha):', tablaMunicipal);
-
+Export.table.toDrive({
+  collection: tablaMunicipal,
+  description: 'APAIT_DANA_superficie_por_municipio',
+  fileNamePrefix: 'APAIT_DANA_superficie_por_municipio',
+  fileFormat: 'CSV',
+  selectors: [
+    'municipio',
+    'GEE_ha',
+    'cultivos_ha',
+    'urbano_ha',
+    'otras_coberturas_ha',
+    'sin_dato_WorldCover_ha',
+    'EMS_Flooded_area_ha',
+    'solape_GEE_EMS_ha'
+  ]
+});
 var resumenCoberturas = bandasSuperficie.select([
   'GEE_ha', 'cultivos_ha', 'urbano_ha', 'otras_coberturas_ha',
   'sin_dato_WorldCover_ha'

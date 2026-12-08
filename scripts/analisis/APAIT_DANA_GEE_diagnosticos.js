@@ -117,6 +117,12 @@ print('Solape GEE con EMS Flood trace (ha):',
 // E. Diagnóstico de aumento de VV en zona urbana.
 // Reutiliza `worldCover` y `emsVisibleDiag` del flujo principal.
 var urbanoMaskDiag = worldCover.eq(50);
+Map.addLayer(
+  urbanoMaskDiag.selfMask(),
+  {palette: ['808080']},
+  '8a. Zonas urbanas (WorldCover)',
+  false
+);
 var aumentoVVurbanoDiag = cambioVV
   .gt(CAIDA_MINIMA_DB)
   .and(urbanoMaskDiag);
@@ -257,15 +263,50 @@ var tablaCaidaDiag = ee.FeatureCollection(
 );
 
 print('Sensibilidad al umbral de caída VV:', tablaCaidaDiag);
+//Porcentaje del AOI despejado en cada fecha Sentinel-2.
+var fechasS2DisponiblesDiag = ee.List(
+  sentinel2Post.aggregate_array('system:time_start')
+).map(function(t) {
+  return ee.Date(t).format('YYYY-MM-dd', 'UTC');
+}).distinct().sort();
 
-// H. Exportación de tablas a Google Drive.
-Export.table.toDrive({
-  collection: tablaMunicipal,
-  description: 'APAIT_DANA_municipios',
-  fileNamePrefix: 'APAIT_DANA_municipios',
-  fileFormat: 'CSV'
-});
+var tablaCoberturaS2Diag = ee.FeatureCollection(
+  fechasS2DisponiblesDiag.map(function(fecha) {
+    var imagenDia = mosaicoS2Despejado(
+      ee.Date.parse('YYYY-MM-dd', ee.String(fecha))
+    );
 
+    var mascaraDespejada = imagenDia
+      .select('B4')
+      .mask()
+      .unmask(0)
+      .rename('despejado');
+
+    var porcentajeDespejado = ee.Number(
+      mascaraDespejada.reduceRegion({
+        reducer: ee.Reducer.mean(),
+        geometry: aoi,
+        crs: vvPost.projection(),
+        scale: ESCALA_M,
+        maxPixels: 1e10,
+        tileScale: 4
+      }).get('despejado')
+    ).multiply(100);
+
+    return ee.Feature(null, {
+      fecha: fecha,
+      AOI_despejado_pct: porcentajeDespejado
+    });
+  })
+).sort('fecha');
+
+print('Cobertura despejada de Sentinel-2 por fecha (% del AOI):',
+  tablaCoberturaS2Diag);
+print('Fechas S2 evaluadas:',
+  tablaCoberturaS2Diag.aggregate_array('fecha'));
+print('Porcentaje despejado del AOI por fecha:',
+  tablaCoberturaS2Diag.aggregate_array('AOI_despejado_pct'));
+//Exportación de tablas a Google Drive.
 Export.table.toDrive({
   collection: tablaPendienteDiag,
   description: 'APAIT_DANA_sensibilidad_pendiente',
@@ -277,5 +318,11 @@ Export.table.toDrive({
   collection: tablaCaidaDiag,
   description: 'APAIT_DANA_sensibilidad_caidaVV',
   fileNamePrefix: 'APAIT_DANA_sensibilidad_caidaVV',
+  fileFormat: 'CSV'
+});
+Export.table.toDrive({
+  collection: tablaCoberturaS2Diag,
+  description: 'APAIT_DANA_cobertura_S2',
+  fileNamePrefix: 'APAIT_DANA_cobertura_S2',
   fileFormat: 'CSV'
 });
