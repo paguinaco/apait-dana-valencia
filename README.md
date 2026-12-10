@@ -1,14 +1,13 @@
 # apait-dana-valencia
 Análisis de la inundación de la DANA de valencia de octubre de 2024 con Google Earth Engine, Sentinel-1, Sentinel-2 y Copernicus EMS
 
-# DANA de Valencia: detección preliminar de inundación en l’Horta Sud
+## DANA de Valencia: detección preliminar de inundación en l’Horta Sud
 
 Proyecto de APAIT, Grupo C. Se analiza la primera pasada de Sentinel-1 sobre 20 municipios de l’Horta Sud después de la DANA del 29 de octubre de 2024. Sentinel-2 se utiliza como apoyo visual para observar posibles cambios en el suelo, sin llegar a calcular la superficie cubierta por barro.
 
 ## Archivos
-
-- `scripts/analisis/APAIT_DANA_GEE.js`: script principal de análisis, comparación con EMS, validación por puntos, resultados por municipio y composiciones SWIR de Sentinel-2.
-- `scripts/analisis/APAIT_DANA_GEE_diagnosticos.js`: pruebas complementarias de sensibilidad, comparación entre distintos años, análisis de zonas urbanas, cobertura despejada de Sentinel-2 y comparación por separado con EMS Flood trace.
+- scripts/analisis/APAIT_DANA_GEE.js : script principal de análisis, comparación con EMS, validación por puntos, resultados por municipio y composiciones SWIR de Sentinel-2.
+- scripts/analisis/APAIT_DANA_GEE_diagnosticos.js : pruebas complementarias de sensibilidad, comparación entre distintos años, análisis de zonas urbanas, cobertura despejada de Sentinel-2 y comparación por separado con EMS Flood trace.
 
 El archivo de diagnósticos necesita las variables del script principal. Para ejecutarlo, abre el script principal en Google Earth Engine y pega el contenido del archivo de diagnósticos al final del mismo editor.
 
@@ -24,18 +23,38 @@ Durante el procesamiento se aplica un filtro de mediana focal para reducir el sp
 
 La máscara EMS utilizada para comparar los resultados corresponde a **Flooded area**. **Flood trace** se analiza por separado. Para obtener la matriz de validación se utiliza una muestra estratificada de puntos y se comparan los resultados con EMS. Estos datos se utilizan como referencia, ya que no son observaciones realizadas directamente sobre el terreno.
 
-Sentinel-2 SR Harmonized se filtra con Cloud Score+ (`cs_cdf ≥ 0,60`). Las composiciones SWIR se utilizan únicamente como apoyo visual y no forman parte de la máscara de inundación.
+Sentinel-2 SR Harmonized se filtra con Cloud Score+ (cs_cdf ≥ 0,60). Las composiciones SWIR se utilizan únicamente como apoyo visual y no forman parte de la máscara de inundación.
+
+## Fuentes de datos
+
+Sentinel-1 GRD y Sentinel-2 SR Harmonized (Copernicus/ESA); Cloud Score+ (Google); JRC Global Surface Water; SRTM; ESA WorldCover; límites municipales del IGN; cartografía de inundación Copernicus EMS, evento EMSR773; Cartografía base de los mapas: Google maps . Los assets usados están indicados en «Ejecución».
 
 ## Ejecución
 
-1. Abre `APAIT_DANA_GEE.js` en el editor de Google Earth Engine y ejecútalo.
-2. Para obtener los diagnósticos, pega `APAIT_DANA_GEE_diagnosticos.js` al final del mismo editor y ejecútalo.
-3. Ejecuta las tareas de exportación desde la pestaña **Tasks** de Earth Engine.
+1. Abrir APAIT_DANA_GEE.js en el editor de Google Earth Engine y ejecútalo.
+2. Para obtener los diagnósticos, pegar APAIT_DANA_GEE_diagnosticos.js al final del mismo editor y ejecútalo.
+3. Ejecutar las tareas de exportación desde la pestaña **Tasks** de Earth Engine.
 
 Para ejecutar los scripts es necesario tener acceso a estos assets:
 
-- `projects/apait-509517/assets/recintos_municipales_inspire_peninbal_etrs89`
-- `projects/apait-509517/assets/ems_horta_sud_observed_event`
+- projects/apait-509517/assets/recintos_municipales_inspire_peninbal_etrs89
+- projects/apait-509517/assets/ems_horta_sud_observed_event
+## Qué genera cada script
+
+| Resultado, cifra o figura | Script que lo genera |
+|---|---|
+| Fechas y número de escenas Sentinel-1 PRE y POST, órbita y horas desde el máximo del Poyo | scripts/analisis/APAIT_DANA_GEE.js |
+| Histograma de VV POST y umbral Otsu | scripts/analisis/APAIT_DANA_GEE.js |
+| Mapa de la máscara preliminar de inundación GEE | scripts/analisis/APAIT_DANA_GEE.js |
+| Superficie GEE total y por cobertura del suelo | scripts/analisis/APAIT_DANA_GEE.js |
+| Superficie GEE por municipio y gráfico de los municipios con más superficie detectada | scripts/analisis/APAIT_DANA_GEE.js |
+| Mapa de acuerdo GEE–EMS, superficie de solape y matriz de confusión | scripts/analisis/APAIT_DANA_GEE.js |
+| Composiciones SWIR de Sentinel-2 | scripts/analisis/APAIT_DANA_GEE.js |
+| Porcentaje despejado de Sentinel-2 por fecha | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
+| Tablas y CSV de sensibilidad a los umbrales de pendiente y caída de VV | `scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
+| Comparación de la detección con la referencia de 2023 | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
+| Diagnóstico del aumento de VV en zonas urbanas | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
+| Comparación con EMS Flood trace | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
 
 ## Resultados obtenidos
 
