@@ -51,7 +51,7 @@ Para ejecutar los scripts es necesario tener acceso a estos assets:
 | Mapa de acuerdo GEE–EMS, superficie de solape y matriz de confusión | scripts/analisis/APAIT_DANA_GEE.js |
 | Composiciones SWIR de Sentinel-2 | scripts/analisis/APAIT_DANA_GEE.js |
 | Porcentaje despejado de Sentinel-2 por fecha | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
-| Tablas y CSV de sensibilidad a los umbrales de pendiente y caída de VV | `scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
+| Tablas y CSV de sensibilidad a los umbrales de pendiente y caída de VV | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
 | Comparación de la detección con la referencia de 2023 | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
 | Diagnóstico del aumento de VV en zonas urbanas | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
 | Comparación con EMS Flood trace | scripts/analisis/APAIT_DANA_GEE_diagnosticos.js |
@@ -60,7 +60,7 @@ Para ejecutar los scripts es necesario tener acceso a estos assets:
 
 La superficie detectada inicialmente con GEE en el área de estudio (AOI) es de **1.884,41 ha**: **1.232,86 ha** en cultivos, **644,75 ha** en otras coberturas y **6,80 ha** en zonas urbanas. Los municipios con mayor superficie detectada son Silla (727,35 ha), Alfafar (563,24 ha), Catarroja (306,64 ha) y Massanassa (220,14 ha).
 
-EMS registra **64,11 ha** de Flooded area en el AOI. La superficie en la que coinciden ambas máscaras es de **7,35 ha**: el 11,46 % de la superficie EMS y el 0,39 % de la superficie GEE. La matriz de confusión obtenida mediante puntos fue `[[96, 4], [92, 8]]`, con una exactitud del productor del 8 % para la clase inundada. La exactitud global ajustada del 95,8 % debe interpretarse con cuidado debido a la gran diferencia entre las clases inundada y no inundada.
+EMS registra **64,11 ha** de Flooded area en el AOI. La superficie en la que coinciden ambas máscaras es de **7,35 ha**: el 11,46 % de la superficie EMS y el 0,39 % de la superficie GEE. La matriz de confusión obtenida mediante puntos fue [[96, 4], [92, 8]], con una exactitud del productor del 8 % para la clase inundada. La exactitud global ajustada del 95,8 % debe interpretarse con cuidado debido a la gran diferencia entre las clases inundada y no inundada.
 
 La suma de las superficies de la tabla municipal es de **1.887,68 ha**, 3,27 ha más que el cálculo global del AOI. Se mantienen ambos resultados, ya que se han obtenido mediante cálculos zonales diferentes.
 
